@@ -1,0 +1,45 @@
+name: Docker CI
+
+on:
+  push:
+    branches:
+      - main
+      - codex/**
+    paths:
+      - Dockerfile
+      - deploy/**
+      - .github/workflows/docker-ci.yml
+  pull_request:
+    paths:
+      - Dockerfile
+      - deploy/**
+      - .github/workflows/docker-ci.yml
+
+jobs:
+  build:
+    name: Verify deployment image
+    runs-on: ubuntu-latest
+    if: github.repository == 'EasyDeployDev/coder'
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build deployment image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          load: true
+          tags: easydeploydev-coder:ci
+          build-args: |
+            VERSION=ci
+            REVISION=${{ github.sha }}
+            SOURCE=${{ github.server_url }}/${{ github.repository }}
+
+      - name: Verify Coder binary
+        run: docker run --rm easydeploydev-coder:ci /opt/coder version
