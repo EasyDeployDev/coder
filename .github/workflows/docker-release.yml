@@ -92,6 +92,16 @@ jobs:
           provenance: mode=max
           sbom: true
 
+      - name: Make GHCR package public
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh api \
+            --method PATCH \
+            "/orgs/EasyDeployDev/packages/container/coder" \
+            -f visibility=public
+
   github-release:
     name: Publish GitHub Release
     runs-on: ubuntu-latest

@@ -1,0 +1,23 @@
+name: GHCR Public
+
+on:
+  workflow_dispatch:
+
+jobs:
+  public:
+    name: Make GHCR package public
+    runs-on: ubuntu-latest
+    if: github.repository == 'EasyDeployDev/coder'
+    permissions:
+      packages: write
+
+    steps:
+      - name: Make GHCR package public
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh api \
+            --method PATCH \
+            "/orgs/EasyDeployDev/packages/container/coder" \
+            -f visibility=public
